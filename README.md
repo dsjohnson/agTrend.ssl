@@ -3,19 +3,11 @@
 
 # agTrend.ssl: Aggregated Abundance Trends using GAMs
 
-<!-- ```{=html} -->
-
-<!-- <p align="center"> -->
-
-<!--   <img src="logo/walk_logo.png" height="250" align="middle"/>  -->
-
-<!--   &nbsp; &nbsp; &nbsp; &nbsp; -->
-
-<!--   <img src="logo/noaa_fisheries.png" height="175" align="middle"/> -->
-
-<!-- </p> -->
-
-<!-- ``` -->
+<p align="center">
+  <img src="logo/agTrendSSL_logo.png" height="250" align="middle"/>
+  &nbsp; &nbsp; &nbsp; &nbsp;
+  <img src="logo/noaa_fisheries.png" height="175" align="middle"/>
+</p>
 
 `agTrend.ssl` estimates regional and population-wide abundance trends for Steller sea lions (*Eumetopias jubatus*) across Alaska and the U.S. West Coast from site-level aerial and ground survey counts. Because individual rookeries and haulouts are not surveyed in every year—and missing surveys are not temporally aligned across sites—summing raw observed counts directly across a region introduces severe missing-data bias.
 
@@ -272,7 +264,7 @@ ggplot(data = reg.summ) +
   facet_wrap(~ region, nrow = 3, scales = "free_y")
 ```
 
-![](README-trend_fig-1.png)<!-- -->
+![](man/figures/README-trend_fig-1.png)<!-- -->
 
 ## Disclaimer
 

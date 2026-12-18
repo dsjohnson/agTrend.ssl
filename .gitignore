@@ -1,5 +1,13 @@
 .Rproj.user
-/.DS_Store
-README_cache
-ALLCOUNTS_v8.xlsx
-examples/.DS_Store
+.Rhistory
+.RData
+.Ruserdata
+.DS_Store
+**/.DS_Store
+ALLCOUNTS*.xlsx
+**/ALLCOUNTS*.xlsx
+local_data/
+README.html
+README_cache/
+*.tar.gz
+*.Rcheck/

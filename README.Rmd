@@ -12,19 +12,19 @@ output:
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
-  fig.path = "README-"
+  fig.path = "man/figures/README-"
 )
 ```
 
 # agTrend.ssl: Aggregated Abundance Trends using GAMs
 
-<!-- ```{=html} -->
-<!-- <p align="center"> -->
-<!--   <img src="logo/walk_logo.png" height="250" align="middle"/>  -->
-<!--   &nbsp; &nbsp; &nbsp; &nbsp; -->
-<!--   <img src="logo/noaa_fisheries.png" height="175" align="middle"/> -->
-<!-- </p> -->
-<!-- ``` -->
+```{=html}
+<p align="center">
+  <img src="logo/agTrendSSL_logo.png" height="250" align="middle"/>
+  &nbsp; &nbsp; &nbsp; &nbsp;
+  <img src="logo/noaa_fisheries.png" height="175" align="middle"/>
+</p>
+```
 
 `agTrend.ssl` estimates regional and population-wide abundance trends for Steller sea lions (*Eumetopias jubatus*) across Alaska and the U.S. West Coast from site-level aerial and ground survey counts. Because individual rookeries and haulouts are not surveyed in every year—and missing surveys are not temporally aligned across sites—summing raw observed counts directly across a region introduces severe missing-data bias.
 

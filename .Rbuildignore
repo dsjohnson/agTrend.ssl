@@ -1,9 +1,10 @@
 ^agTrend\.ssl\.Rproj$
 ^\.Rproj\.user$
+\.DS_Store$
+^ALLCOUNTS.*\.xlsx$
+^local_data$
 ^examples$
 ^README\.Rmd$
-^README\.md$
+^README\.html$
 ^README_cache$
-^README-trend_fig-1\.png$
-^ALLCOUNTS_v8\.xlsx$
-^logo$
+^\.github$
