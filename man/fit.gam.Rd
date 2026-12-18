@@ -4,44 +4,57 @@
 \alias{fit.gam}
 \title{Fit penalized GAM to each site for missing data imputation}
 \usage{
-fit.gam(data, obl.corr, alt.mod = NULL, warn = FALSE, debug = FALSE, ...)
+fit.gam(
+  data,
+  obl.corr = FALSE,
+  alt.mod = NULL,
+  warn = FALSE,
+  debug = FALSE,
+  optimizer = "efs",
+  nthreads = 1L,
+  ...
+)
 }
 \arguments{
-\item{data}{A data frame containing the sites, counts, and years.}
+\item{data}{A data frame containing \code{site}, \code{count}, and \code{year} (plus any
+additional model covariates and \code{obl} when \code{obl.corr = TRUE}).}
 
-\item{obl.corr}{Logical. Should oblique photo correction be used?}
+\item{obl.corr}{Logical. Should oblique photo correction be used? Defaults to \code{FALSE}.}
 
-\item{alt.mod}{An alternative to the defaul model. See Details.}
+\item{alt.mod}{An optional named list overriding one or more default model
+formulas (\code{mu.form}, \code{p.form}, \code{phi.form}). See Details.}
 
-\item{warn}{Logical. Should fitting warnings be printed. Defaults to \code{FALSE}.}
+\item{warn}{Logical. Should fitting warnings be printed? Defaults to \code{FALSE}.}
 
-\item{debug}{Logical. If set to \code{TRUE} the function will drop into browser
-mode within the function upon execution. Defaults to \code{FALSE}.}
+\item{debug}{Logical. If \code{TRUE}, enters \code{browser()} upon execution. Defaults to \code{FALSE}.}
 
-\item{...}{Extra arguments passed to \code{\link[mgcv]{gam}}}
+\item{optimizer}{Optimizer passed to \code{\link[mgcv:gam]{mgcv::gam()}}. Defaults to \code{"efs"} (required by \code{twlss()}).}
+
+\item{nthreads}{Integer number of threads passed to \code{\link[mgcv:gam.control]{mgcv::gam.control()}}. Defaults to \code{1L}.}
+
+\item{...}{Extra arguments passed to \code{\link[mgcv:gam]{mgcv::gam()}}.}
 }
 \description{
-This function takes a processed data frame with counts during survey
-years for each site and fits a multi-site GAM using a Tweedie response distribution.
+Takes a processed data frame with counts during survey years
+for each site and fits a multi-site GAM using a Tweedie location-scale-shape
+response distribution (\code{mgcv::twlss}).
 }
 \details{
-A penalized GAM model is fit to the data with a Tweedie distribution for the response distribution.
-The mean function for site i in year t is modeled with a smooth year term for all sites plus
-a factor smooth such that each site has its own smooth year function as well the \code{mgcv} formula is
-\code{mu.form = count ~ s(year, SITE, bs='fs', k=8, m=1)}. For the power and dispersion formulas,
-\code{p.form = ~ s(SITE, bs='re')} and \code{phi.form = ~ s(SITE, bs='re')}, so that each
-site has its own p and phi parameters for the Tweedie specification. Thus, for each site, the
-mean count is mu(i,t) and the variance is V(i,t) = phi(i)*mu(i,t)^p(i). To specify a different formula for the model, set
-\code{alt.model = list(mu=mu.form.alt, p=p.form.alt, phi=phi.form.alt)} where the \code{*.alt} signifies
-the formula for the desired alternative.
+A penalized GAM model is fit to the data with a Tweedie response
+distribution. By default, the model formulas are:
+\itemize{
+\item \code{mu.form = count ~ s(year, site, bs = "fs", m = 1)}
+\item \code{p.form = ~ s(site, bs = "re")}
+\item \code{phi.form = ~ s(site, bs = "re")}
+}
 
-If \code{obl.corr = TRUE} then a model will be fitted that corrects for the approximately
-3.8\% reduction in the expected count if the data were collected using an oblique
-photo vs. a medium format vertical photo. Unlike the original \code{agTrend} package
-the uncertainty in this estimate is not accounted for in the model. A few initial tests
-revealed that is source of variation seems insignificant when compared to the
-natural variation of the observed counts and the model was significantly easier to
-fit and more robust when fixing this quantity.
+To specify alternative formulas, pass
+\code{alt.mod = list(mu.form = ..., p.form = ..., phi.form = ...)} (shorthand names
+\code{mu}, \code{p}, and \code{phi} are also accepted). Any omitted element falls back to its default.
+
+If \code{obl.corr = TRUE}, an offset of \code{-0.03903366 * obl} is included to account
+for the ~3.8\% reduction in expected count in oblique photos relative to
+medium-format vertical photos.
 }
 \author{
 Devin S. Johnson

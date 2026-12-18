@@ -1,4 +1,5 @@
 <!-- README.md is generated from README.Rmd. Please edit that file -->
+
 <!-- [![Travis-CI Build Status](https://travis-ci.org/NMML/crawl.svg?branch=devel)](https://travis-ci.org/NMML/crawl) -->
 
 ## Installation
@@ -7,7 +8,7 @@ If you don’t have it, first install the `remotes` package. Then copy and
 paste the following code into an R console window:
 
 ``` r
-remotes::install_github("dsjohnson/agTrend.ssl")
+# remotes::install_github("dsjohnson/agTrend.ssl")
 ```
 
 ## Fit regional trends to site-specific abundence data
@@ -47,47 +48,34 @@ site ![s](https://latex.codecogs.com/png.latex?s "s") and year
 ![t](https://latex.codecogs.com/png.latex?t "t") is modeled with the
 Tweedie distribution
 
-![y\_{st} \\sim \\text{Tweedie}(\\mu\_{st}, p\_{st}, \\phi\_{st}).](https://latex.codecogs.com/png.latex?y_%7Bst%7D%20%5Csim%20%5Ctext%7BTweedie%7D%28%5Cmu_%7Bst%7D%2C%20p_%7Bst%7D%2C%20%5Cphi_%7Bst%7D%29. "y_{st} \sim \text{Tweedie}(\mu_{st}, p_{st}, \phi_{st}).")
+![y\_{st} \sim \text{Tweedie}(\mu\_{st}, p\_{st}, \phi\_{st}).](https://latex.codecogs.com/png.latex?y_%7Bst%7D%20%5Csim%20%5Ctext%7BTweedie%7D%28%5Cmu_%7Bst%7D%2C%20p_%7Bst%7D%2C%20%5Cphi_%7Bst%7D%29. "y_{st} \sim \text{Tweedie}(\mu_{st}, p_{st}, \phi_{st}).")
 
 The mean and variance of Tweedie distribution is
-![\\mu](https://latex.codecogs.com/png.latex?%5Cmu "\mu") and
-![\\phi\\mu^p](https://latex.codecogs.com/png.latex?%5Cphi%5Cmu%5Ep "\phi\mu^p")
+![\mu](https://latex.codecogs.com/png.latex?%5Cmu "\mu") and
+![\phi\mu^p](https://latex.codecogs.com/png.latex?%5Cphi%5Cmu%5Ep "\phi\mu^p")
 respectively. So, there is an automatic adjustment for overdispersion of
 the counts, if it is present. In `agTrend.ssl`, by default, the mean
 function,
 
-![
-\\log \\mu\_{st} = \\beta\_{\\mu,0} + f(t) + f\_s(t),
-](https://latex.codecogs.com/png.latex?%0A%5Clog%20%5Cmu_%7Bst%7D%20%3D%20%5Cbeta_%7B%5Cmu%2C0%7D%20%2B%20f%28t%29%20%2B%20f_s%28t%29%2C%0A "
-\log \mu_{st} = \beta_{\mu,0} + f(t) + f_s(t),
-")
+![\log \mu\_{st} = \beta\_{\mu,0} + f(t) + f_s(t),](https://latex.codecogs.com/png.latex?%5Clog%20%5Cmu_%7Bst%7D%20%3D%20%5Cbeta_%7B%5Cmu%2C0%7D%20%2B%20f%28t%29%20%2B%20f_s%28t%29%2C "\log \mu_{st} = \beta_{\mu,0} + f(t) + f_s(t),")
 
 is modeled with a hierarchical GAM model with an overall time smooth and
 a site-specific time smooth. The wiggliness of the smooths are penalized
 with parameters
-![\\lambda](https://latex.codecogs.com/png.latex?%5Clambda "\lambda")
-and
-![\\lambda\_{\\text{site}}](https://latex.codecogs.com/png.latex?%5Clambda_%7B%5Ctext%7Bsite%7D%7D "\lambda_{\text{site}}").
+![\lambda](https://latex.codecogs.com/png.latex?%5Clambda "\lambda") and
+![\lambda\_{\text{site}}](https://latex.codecogs.com/png.latex?%5Clambda_%7B%5Ctext%7Bsite%7D%7D "\lambda_{\text{site}}").
 Note, there is one parameter penalizing the site-specific smooths. So
 they will all have the same degree of smoothness. The power parameter is
 modeled with a site-specific random effect
 
-![
-\\text{logit}(p\_{s}-1) = \\beta\_{p,0} + \\epsilon\_{p,s};\\ \\ \\epsilon\_{s} \\sim N(0,\\tau\_p^2),
-](https://latex.codecogs.com/png.latex?%0A%5Ctext%7Blogit%7D%28p_%7Bs%7D-1%29%20%3D%20%5Cbeta_%7Bp%2C0%7D%20%2B%20%5Cepsilon_%7Bp%2Cs%7D%3B%5C%20%5C%20%5Cepsilon_%7Bs%7D%20%5Csim%20N%280%2C%5Ctau_p%5E2%29%2C%0A "
-\text{logit}(p_{s}-1) = \beta_{p,0} + \epsilon_{p,s};\ \ \epsilon_{s} \sim N(0,\tau_p^2),
-")
+![\text{logit}^{-1}(p\_{s}-1) = \beta\_{p,0} + \epsilon\_{p,s};\\\\\epsilon\_{s} \sim N(0,\tau_p^2),](https://latex.codecogs.com/png.latex?%5Ctext%7Blogit%7D%5E%7B-1%7D%28p_%7Bs%7D-1%29%20%3D%20%5Cbeta_%7Bp%2C0%7D%20%2B%20%5Cepsilon_%7Bp%2Cs%7D%3B%5C%20%5C%20%5Cepsilon_%7Bs%7D%20%5Csim%20N%280%2C%5Ctau_p%5E2%29%2C "\text{logit}^{-1}(p_{s}-1) = \beta_{p,0} + \epsilon_{p,s};\ \ \epsilon_{s} \sim N(0,\tau_p^2),")
 
 The link function enforces the constraint
-![1&lt;p&lt;2](https://latex.codecogs.com/png.latex?1%3Cp%3C2 "1<p<2").
-The same basic model is used for
-![\\phi](https://latex.codecogs.com/png.latex?%5Cphi "\phi") as well,
+![1\<p\<2](https://latex.codecogs.com/png.latex?1%3Cp%3C2 "1<p<2"). The
+same basic model is used for
+![\phi](https://latex.codecogs.com/png.latex?%5Cphi "\phi") as well,
 
-![
-\\log \\phi\_s = \\beta\_{\\phi, 0} + \\epsilon\_{\\phi,s};\\ \\ \\epsilon\_{\\phi,s} \\sim N(0,\\tau\_\\phi^2).
-](https://latex.codecogs.com/png.latex?%0A%5Clog%20%5Cphi_s%20%3D%20%5Cbeta_%7B%5Cphi%2C%200%7D%20%2B%20%5Cepsilon_%7B%5Cphi%2Cs%7D%3B%5C%20%5C%20%5Cepsilon_%7B%5Cphi%2Cs%7D%20%5Csim%20N%280%2C%5Ctau_%5Cphi%5E2%29.%0A "
-\log \phi_s = \beta_{\phi, 0} + \epsilon_{\phi,s};\ \ \epsilon_{\phi,s} \sim N(0,\tau_\phi^2).
-")
+![\log \phi_s = \beta\_{\phi, 0} + \epsilon\_{\phi,s};\\\\\epsilon\_{\phi,s} \sim N(0,\tau\_\phi^2).](https://latex.codecogs.com/png.latex?%5Clog%20%5Cphi_s%20%3D%20%5Cbeta_%7B%5Cphi%2C%200%7D%20%2B%20%5Cepsilon_%7B%5Cphi%2Cs%7D%3B%5C%20%5C%20%5Cepsilon_%7B%5Cphi%2Cs%7D%20%5Csim%20N%280%2C%5Ctau_%5Cphi%5E2%29. "\log \phi_s = \beta_{\phi, 0} + \epsilon_{\phi,s};\ \ \epsilon_{\phi,s} \sim N(0,\tau_\phi^2).")
 
 These random effect models allow site-specific power and dispersion
 parameters, but there is a soft constraint to be similar to one another.
@@ -124,7 +112,6 @@ First we try the default model:
 
 ``` r
 fit <- agTrend.ssl::fit.gam(data=wdpspup, obl.corr=FALSE)
-#> Error in gam(mod, data = data, family = twlss(), select = TRUE): Model has more coefficients than data
 ```
 
 The `obl.corr` argument tells the function whether to use oblique photo
@@ -166,26 +153,26 @@ set.seed(123) # setting seed to make sure draws are reproducible
 N <- sample.abund(fit, wdpspup, yrs=1989:2019, size=1000, add.site.data=site.info)
 N.summ <- ag.summary(N, ci.prob=0.9)
 head(N)
-#> # A tibble: 6 x 7
-#>   site        data          surv.times N.pred         N.real        region   rca
-#>   <chr>       <list>        <list>     <list>         <list>        <fct>  <dbl>
-#> 1 ADAK/LAKE … <tibble[,2] … <int [10]> <dbl[,31] [1,… <dbl[,31] [1… C ALEU     4
-#> 2 ADUGAK      <tibble[,2] … <int [13]> <dbl[,31] [1,… <dbl[,31] [1… E ALEU     6
-#> 3 AGATTU      <tibble[,2] … <int [15]> <dbl[,31] [1,… <dbl[,31] [1… W ALEU     1
-#> 4 AGLIGADAK   <tibble[,2] … <int [9]>  <dbl[,31] [1,… <dbl[,31] [1… C ALEU     5
-#> 5 AIKTAK      <tibble[,2] … <int [9]>  <dbl[,31] [1,… <dbl[,31] [1… E ALEU     6
-#> 6 AKUN/BILLI… <tibble[,2] … <int [14]> <dbl[,31] [1,… <dbl[,31] [1… E ALEU     6
+#> # A tibble: 6 × 7
+#>   site               data              surv.times N.pred   N.real   region   rca
+#>   <chr>              <list>            <list>     <list>   <list>   <fct>  <dbl>
+#> 1 ADAK/LAKE POINT    <tibble [31 × 2]> <int [10]> <dbl[…]> <dbl[…]> C ALEU     4
+#> 2 ADUGAK             <tibble [31 × 2]> <int [13]> <dbl[…]> <dbl[…]> E ALEU     6
+#> 3 AGATTU             <tibble [31 × 2]> <int [15]> <dbl[…]> <dbl[…]> W ALEU     1
+#> 4 AGLIGADAK          <tibble [31 × 2]> <int [9]>  <dbl[…]> <dbl[…]> C ALEU     5
+#> 5 AIKTAK             <tibble [31 × 2]> <int [9]>  <dbl[…]> <dbl[…]> E ALEU     6
+#> 6 AKUN/BILLINGS HEAD <tibble [31 × 2]> <int [14]> <dbl[…]> <dbl[…]> E ALEU     6
 head(N.summ)
-#> # A tibble: 6 x 13
+#> # A tibble: 6 × 13
 #>   site      year count region   rca est.pred se.pred ci.pred.lower ci.pred.upper
 #>   <chr>    <int> <dbl> <fct>  <dbl>    <dbl>   <dbl>         <dbl>         <dbl>
-#> 1 ADAK/LA…  1989    NA C ALEU     4     329.    91.6          179.          467.
-#> 2 ADAK/LA…  1990   137 C ALEU     4     307.    86.6          187.          454.
-#> 3 ADAK/LA…  1991    NA C ALEU     4     290.    83.7          172.          437.
-#> 4 ADAK/LA…  1992    NA C ALEU     4     275.    78.6          163.          409.
-#> 5 ADAK/LA…  1993    NA C ALEU     4     272.    76.8          143.          387.
-#> 6 ADAK/LA…  1994   327 C ALEU     4     269.    75.9          146.          390.
-#> # … with 4 more variables: est.real <dbl>, se.real <dbl>, ci.real.lower <dbl>,
+#> 1 ADAK/LA…  1989    NA C ALEU     4     260.    41.5          194.          322.
+#> 2 ADAK/LA…  1990   137 C ALEU     4     238.    38.7          184.          308.
+#> 3 ADAK/LA…  1991    NA C ALEU     4     228.    36.9          166.          284.
+#> 4 ADAK/LA…  1992    NA C ALEU     4     228.    35.0          176.          287.
+#> 5 ADAK/LA…  1993    NA C ALEU     4     236.    34.7          187.          301.
+#> 6 ADAK/LA…  1994   327 C ALEU     4     249.    35.9          194.          310.
+#> # ℹ 4 more variables: est.real <dbl>, se.real <dbl>, ci.real.lower <dbl>,
 #> #   ci.real.upper <dbl>
 ```
 
@@ -199,21 +186,21 @@ reg.summ <- ag.summary(reg.N)
 reg.tr <- ag.trend(reg.N, timeframe=c(2000,2019), ci.prob=0.95)
 
 reg.tr$growth %>% arrange(type, region)
-#> # A tibble: 12 x 5
+#> # A tibble: 12 × 5
 #>    region type        Est lower  upper
 #>    <fct>  <chr>     <dbl> <dbl>  <dbl>
-#>  1 C ALEU predicted -1.49 -2.57 -0.458
-#>  2 C GULF predicted  2.65  1.82  3.49 
-#>  3 E ALEU predicted  2.59  1.91  3.25 
-#>  4 E GULF predicted  2.44  1.24  3.72 
-#>  5 W ALEU predicted -7.06 -7.78 -6.26 
-#>  6 W GULF predicted  3.21  2.46  3.87 
-#>  7 C ALEU realized  -1.46 -2.27 -0.653
-#>  8 C GULF realized   2.67  2.22  3.11 
-#>  9 E ALEU realized   2.64  2.17  3.00 
-#> 10 E GULF realized   2.66  2.13  3.19 
-#> 11 W ALEU realized  -7.06 -7.57 -6.57 
-#> 12 W GULF realized   3.32  2.95  3.65
+#>  1 C ALEU predicted -1.65 -2.35 -0.943
+#>  2 C GULF predicted  2.66  1.97  3.33 
+#>  3 E ALEU predicted  2.64  2.21  3.17 
+#>  4 E GULF predicted  2.69  1.89  3.59 
+#>  5 W ALEU predicted -6.98 -7.60 -6.29 
+#>  6 W GULF predicted  3.18  2.62  3.67 
+#>  7 C ALEU realized  -1.58 -2.17 -1.06 
+#>  8 C GULF realized   2.67  2.34  3.00 
+#>  9 E ALEU realized   2.66  2.38  2.97 
+#> 10 E GULF realized   2.66  2.30  3.01 
+#> 11 W ALEU realized  -7.01 -7.44 -6.52 
+#> 12 W GULF realized   3.28  3.05  3.54
 ```
 
 Here’s plot of those trends.

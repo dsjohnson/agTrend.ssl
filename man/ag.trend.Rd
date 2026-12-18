@@ -4,27 +4,40 @@
 \alias{ag.trend}
 \title{Estimate trends of aggregated abundance}
 \usage{
-ag.trend(x, timeframe, ci.prob = 0.9)
+ag.trend(
+  x,
+  timeframe,
+  ci.prob = 0.9,
+  stat = c("median", "mean"),
+  keep.fitted.samples = TRUE
+)
 }
 \arguments{
-\item{x}{A abundance sample data frame from \code{\link{sample.abund}} or \code{\link{ag.abund}}}
+\item{x}{An abundance sample data frame from \code{\link[=sample.abund]{sample.abund()}} or \code{\link[=ag.abund]{ag.abund()}}.}
 
-\item{timeframe}{a 2-vector giving the start year and end year of the desired
-trend estimate, e.g., \code{timeframe = c(1989,2019)}.}
+\item{timeframe}{A 2-element numeric vector giving the start and end year of
+the desired trend estimate, e.g., \code{timeframe = c(1989, 2019)}.}
 
-\item{ci.prob}{The probability for the credible interval. Defaults to 0.9.}
+\item{ci.prob}{Probability level for HPD credible intervals. Defaults to \code{0.9}.}
+
+\item{stat}{Point estimate summary statistic (\code{"median"} or \code{"mean"}). Defaults to \code{"median"}.}
+
+\item{keep.fitted.samples}{Logical. Retain full \code{fitted.pred} and \code{fitted.real}
+MCMC matrices in \verb{$sample}? Defaults to \code{TRUE} (set to \code{FALSE} to save memory
+on large site-level runs).}
 }
 \description{
-The growth trend of is estimated from the samples obtained from the
-functions \code{\link{sample.abund}} and \code{\link{ag.abund}}.
+Estimates annual percent growth trends over a specified
+timeframe from samples produced by \code{\link[=sample.abund]{sample.abund()}} or \code{\link[=ag.abund]{ag.abund()}}.
 }
 \details{
-The function returns a named list with elements \code{growth}, \code{fitted},
-and \code{sample}. The \code{growth} element contains a table with the estimated
-growth of each aggregation in \emph{percent growth} form. The \code{fitted} element contains a
-table with the fitted trendline values on the count scale. This can be used for plotting.
-Finally, the \code{sample} element contains the posterior sample. This can be used for further
-analysis of trends such as comparisons, etc.
+Returns a named list with elements \code{growth}, \code{fitted}, and \code{sample}:
+\itemize{
+\item \code{growth}: summary table of estimated annual percent growth rates (\code{Est}, \code{lower}, \code{upper}).
+\item \code{fitted}: summary table of fitted exponential trendline values on the count scale.
+\item \code{sample}: posterior MCMC draws for \code{trend.pred}, \code{growth.pred}, \code{trend.real},
+\code{growth.real} (and \code{fitted.pred} / \code{fitted.real} when \code{keep.fitted.samples = TRUE}).
+}
 }
 \author{
 Devin S. Johnson

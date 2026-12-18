@@ -7,15 +7,15 @@
 proc.data(allcounts, age, dps)
 }
 \arguments{
-\item{allcounts}{the file path of the current allcounts excel file.}
+\item{allcounts}{The file path of the current ALLCOUNTS Excel file.}
 
-\item{age}{Age needed, must be one of 'pup' or 'nonpup'}
+\item{age}{Age class needed; must be one of \code{'pup'} or \code{'nonpup'}.}
 
-\item{dps}{DPS needed, must be one of 'wdps' or 'edps'}
+\item{dps}{Distinct population segment needed; must be one of \code{'wdps'} or \code{'edps'}.}
 }
 \description{
 The current 'ALLCOUNTS_v(x).xlsx' file is processed into the
-separate, R friendly, data sets necessary for trend analysis.
+separate, R-friendly data sets necessary for trend analysis.
 }
 \author{
 Devin S. Johnson

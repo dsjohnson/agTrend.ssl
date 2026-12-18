@@ -7,15 +7,14 @@
 ag.abund(x, ag.var)
 }
 \arguments{
-\item{x}{A sample abundance data frame produced by \code{\link{sample.abund}}}
+\item{x}{A sample abundance data frame produced by \code{\link[=sample.abund]{sample.abund()}}.}
 
-\item{ag.var}{A factor (or character) variable in \code{x} that indicates the group membership
-for aggregation.}
+\item{ag.var}{Character vector of one or more grouping column names in \code{x}
+(e.g., \code{"region"} or \code{c("region", "rca")}).}
 }
 \description{
-Takes abundance samples created with the function
-\code{\link{sample.abund}} and aggregates them based on a factor variable in
-(or added) to the \code{sample.abund} data set.
+Takes abundance samples created with \code{\link[=sample.abund]{sample.abund()}} and
+aggregates them across one or more grouping variables in \code{x}.
 }
 \author{
 Devin S. Johnson

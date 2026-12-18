@@ -4,17 +4,20 @@
 \alias{ag.summary}
 \title{Summarize count posterior distributions}
 \usage{
-ag.summary(x, ci.prob = 0.9)
+ag.summary(x, ci.prob = 0.9, stat = c("median", "mean"))
 }
 \arguments{
-\item{x}{A data frame created with the sampling function \code{\link{sample.abund}} or
-\code{\link{ag.abund}}}
+\item{x}{A data frame created with \code{\link[=sample.abund]{sample.abund()}} or \code{\link[=ag.abund]{ag.abund()}}.}
 
-\item{ci.prob}{Probability level for credible intervals. Defaults to 0.9.}
+\item{ci.prob}{Probability level for highest posterior density (HPD) credible
+intervals. Defaults to \code{0.9}.}
+
+\item{stat}{Point estimate summary statistic: \code{"median"} (the default, robust
+to skewed tails) or \code{"mean"} (additive across site, regional, and total levels).}
 }
 \description{
-The posterior distribution of the count sample is summarized for
-each site. The resulting data frame can be used for site-level plots, etc.
+Summarizes the posterior predictive and realized count
+distributions for each site or aggregation group.
 }
 \author{
 Devin S. Johnson

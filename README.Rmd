@@ -21,8 +21,8 @@ knitr::opts_chunk$set(
 
 If you don't have it, first install the `remotes` package. Then copy and paste the following code into an R console window:
 
-```{r, warnings=FALSE, message=FALSE, results='hide'}
-remotes::install_github("dsjohnson/agTrend.ssl")
+```{r, warnings=FALSE, message=FALSE, results='hide', eval=FALSE}
+# remotes::install_github("dsjohnson/agTrend.ssl")
 ```
 
 ## Fit regional trends to site-specific abundence data
@@ -49,7 +49,7 @@ $$
 is modeled with a hierarchical GAM model with an overall time smooth and a site-specific 
 time smooth. The wiggliness of the smooths are penalized with parameters $\lambda$ and $\lambda_{\text{site}}$. Note, there is one parameter penalizing the site-specific smooths. So they will all have the same degree of smoothness. The power parameter is modeled with a site-specific random effect
 $$
-\text{logit}(p_{s}-1) = \beta_{p,0} + \epsilon_{p,s};\ \ \epsilon_{s} \sim N(0,\tau_p^2),
+\text{logit}^{-1}(p_{s}-1) = \beta_{p,0} + \epsilon_{p,s};\ \ \epsilon_{s} \sim N(0,\tau_p^2),
 $$
 The link function enforces the constraint $1<p<2$. The same basic model is used for $\phi$ as well,
 $$
@@ -84,7 +84,7 @@ site.info <- wdpspup %>% select(site, region, rca) %>% distinct()
 
 First we try the default model:
 
-```{r, error=TRUE}
+```{r, error=TRUE, eval=FALSE}
 fit <- agTrend.ssl::fit.gam(data=wdpspup, obl.corr=FALSE)
 ```
 

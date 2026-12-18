@@ -2,100 +2,127 @@
 ### Fit agTrend-like model to data
 ################################################################################
 #' @title Fit penalized GAM to each site for missing data imputation
-#' @description This function takes a processed data frame with counts during survey
-#' years for each site and fits a multi-site GAM using a Tweedie response distribution.
-#' @param data A data frame containing the sites, counts, and years.
-#' @param obl.corr Logical. Should oblique photo correction be used?
-#' @param alt.mod An alternative to the defaul model. See Details.
-#' @param warn Logical. Should fitting warnings be printed. Defaults to \code{FALSE}.
-#' @param debug Logical. If set to \code{TRUE} the function will drop into browser
-#' mode within the function upon execution. Defaults to \code{FALSE}.
-#' @param ... Extra arguments passed to \code{\link[mgcv]{gam}}
-#'@details A penalized GAM model is fit to the data with a Tweedie distribution for the response distribution.
-#'The mean function for site i in year t is modeled with a smooth year term for all sites plus
-#'a factor smooth such that each site has its own smooth year function as well the \code{mgcv} formula is
-#'\code{mu.form = count ~ s(year, SITE, bs='fs', k=8, m=1)}. For the power and dispersion formulas,
-#'\code{p.form = ~ s(SITE, bs='re')} and \code{phi.form = ~ s(SITE, bs='re')}, so that each
-#'site has its own p and phi parameters for the Tweedie specification. Thus, for each site, the
-#'mean count is mu(i,t) and the variance is V(i,t) = phi(i)*mu(i,t)^p(i). To specify a different formula for the model, set
-#'\code{alt.model = list(mu=mu.form.alt, p=p.form.alt, phi=phi.form.alt)} where the \code{*.alt} signifies
-#'the formula for the desired alternative.
+#' @description Takes a processed data frame with counts during survey years
+#' for each site and fits a multi-site GAM using a Tweedie location-scale-shape
+#' response distribution (`mgcv::twlss`).
+#' @param data A data frame containing `site`, `count`, and `year` (plus any
+#' additional model covariates and `obl` when `obl.corr = TRUE`).
+#' @param obl.corr Logical. Should oblique photo correction be used? Defaults to `FALSE`.
+#' @param alt.mod An optional named list overriding one or more default model
+#' formulas (`mu.form`, `p.form`, `phi.form`). See Details.
+#' @param warn Logical. Should fitting warnings be printed? Defaults to `FALSE`.
+#' @param debug Logical. If `TRUE`, enters `browser()` upon execution. Defaults to `FALSE`.
+#' @param optimizer Optimizer passed to [mgcv::gam()]. Defaults to `"efs"` (required by `twlss()`).
+#' @param nthreads Integer number of threads passed to [mgcv::gam.control()]. Defaults to `1L`.
+#' @param ... Extra arguments passed to [mgcv::gam()].
+#' @details A penalized GAM model is fit to the data with a Tweedie response
+#' distribution. By default, the model formulas are:
+#' * `mu.form = count ~ s(year, site, bs = "fs", m = 1)`
+#' * `p.form = ~ s(site, bs = "re")`
+#' * `phi.form = ~ s(site, bs = "re")`
 #'
-#'If \code{obl.corr = TRUE} then a model will be fitted that corrects for the approximately
-#'3.8% reduction in the expected count if the data were collected using an oblique
-#'photo vs. a medium format vertical photo. Unlike the original \code{agTrend} package
-#'the uncertainty in this estimate is not accounted for in the model. A few initial tests
-#'revealed that is source of variation seems insignificant when compared to the
-#'natural variation of the observed counts and the model was significantly easier to
-#'fit and more robust when fixing this quantity.
+#' To specify alternative formulas, pass
+#' `alt.mod = list(mu.form = ..., p.form = ..., phi.form = ...)` (shorthand names
+#' `mu`, `p`, and `phi` are also accepted). Any omitted element falls back to its default.
 #'
-#'@author Devin S. Johnson
-#'@import dplyr
-#'@export
-
+#' If `obl.corr = TRUE`, an offset of `-0.03903366 * obl` is included to account
+#' for the ~3.8% reduction in expected count in oblique photos relative to
+#' medium-format vertical photos.
+#'
+#' @author Devin S. Johnson
+#' @export
 fit.gam <- function(data,
-                    obl.corr,
+                    obl.corr = FALSE,
                     alt.mod = NULL,
                     warn = FALSE,
-                    debug = FALSE,...){
+                    debug = FALSE,
+                    optimizer = "efs",
+                    nthreads = 1L,
+                    ...) {
+  if (debug) browser()
 
-  if(debug) browser()
+  default_mod <- list(
+    mu.form  = count ~ s(year, site, bs = "fs", m = 1),
+    p.form   = ~ s(site, bs = "re"),
+    phi.form = ~ s(site, bs = "re")
+  )
+
+  if (!is.null(alt.mod)) {
+    if (!is.list(alt.mod) || is.null(names(alt.mod)) || any(names(alt.mod) == "")) {
+      stop("`alt.mod` must be a named list with elements from c('mu.form', 'p.form', 'phi.form').")
+    }
+    nms <- names(alt.mod)
+    nms[nms == "mu"]  <- "mu.form"
+    nms[nms == "p"]   <- "p.form"
+    nms[nms == "phi"] <- "phi.form"
+    names(alt.mod) <- nms
+
+    bad_nms <- setdiff(nms, names(default_mod))
+    if (length(bad_nms) > 0L) {
+      stop(
+        "Unrecognized element(s) in `alt.mod`: ", paste(bad_nms, collapse = ", "),
+        ". Allowed names are 'mu.form', 'p.form', and 'phi.form'."
+      )
+    }
+    for (nm in intersect(names(default_mod), nms)) {
+      if (!is.null(alt.mod[[nm]])) {
+        default_mod[[nm]] <- alt.mod[[nm]]
+      }
+    }
+  }
+
+  mod <- list(default_mod$mu.form, default_mod$p.form, default_mod$phi.form)
+
   data <- dplyr::arrange(data, .data$site, .data$year)
   data$site <- factor(data$site)
 
-  ### Model definition
-  if(!is.null(alt.mod)){
-    ck.nms <- all(names(alt.mod)%in%c('mu.form','p.form','phi.form'))
-    mod <- list(mu.form=NULL, p.form=NULL, phi.form=NULL)
-    if(!is.null(alt.mod$mu.form)){
-      mod$mu.form <- alt.mod$mu.form
-    } else{
-      mod$mu.form <- count ~  s(year, site, bs="fs", m=1)
+  # Coerce any character covariates referenced in formulas to factors for mgcv smooth/RE terms
+  form_vars <- intersect(unique(unlist(lapply(mod, all.vars))), colnames(data))
+  for (v in form_vars) {
+    if (is.character(data[[v]])) {
+      data[[v]] <- factor(data[[v]])
     }
-    if(!is.null(alt.mod$p.form)){
-      mod$p.form <- alt.mod$p.form
-    } else{
-      mod$p.form <- ~s(site,bs='re')
-    }
-    if(!is.null(alt.mod$phi.form)){
-      mod$phi.form <- alt.mod$phi.form
-    } else{
-      mod$phi.form <- ~s(site,bs='re')
-    }
-
-  } else{
-    mod <- list(
-      mu.form = count ~  s(year, site, bs="fs", m=1),
-      p.form = ~s(site,bs='re'),
-      phi.form = ~s(site,bs='re')
-    )
   }
 
-  mod <- list(mod$mu.form, mod$p.form, mod$phi.form)
+  ctrl <- mgcv::gam.control(nthreads = as.integer(max(1L, nthreads)))
 
-  if(obl.corr){
-    if(! 'obl' %in% colnames(data)) stop("If using oblique photo correction 'obl' must be a column in the data!")
-    if(!warn){
-      fit.gam <- suppressWarnings(
-        gam(mod, offset = -0.03903366*obl, data=data, family=twlss(), select=TRUE, method='REML',...)
+  if (obl.corr) {
+    if (!"obl" %in% colnames(data)) {
+      stop("If using oblique photo correction (`obl.corr = TRUE`), 'obl' must be a column in `data`!")
+    }
+    if (anyNA(data$obl)) {
+      stop("Column 'obl' in `data` contains NA values.")
+    }
+  }
+
+  run_gam <- function() {
+    if (obl.corr) {
+      mgcv::gam(
+        mod,
+        offset = -0.03903366 * obl,
+        data = data,
+        family = mgcv::twlss(),
+        select = TRUE,
+        method = "REML",
+        optimizer = optimizer,
+        control = ctrl,
+        ...
       )
-    } else{
-      fit.gam <- gam(mod, offset = -0.03903366*obl, data=data, family=twlss(), select=TRUE, method='REML',...)
-    }
-
-  } else{
-    if(!warn){
-      fit.gam <- suppressWarnings(
-        gam(mod, data=data, family=twlss(), select=TRUE, method='REML',...)
+    } else {
+      mgcv::gam(
+        mod,
+        data = data,
+        family = mgcv::twlss(),
+        select = TRUE,
+        method = "REML",
+        optimizer = optimizer,
+        control = ctrl,
+        ...
       )
-    } else{
-      fit.gam <- gam(mod, data=data, family=twlss(), select=TRUE, method='REML',...)
     }
   }
-  if(obl.corr){
-    attr(fit.gam, "obl.corr") <- TRUE
-  } else{
-    attr(fit.gam, "obl.corr") <- FALSE
-  }
-  return(fit.gam)
+
+  fit_obj <- if (!warn) suppressWarnings(run_gam()) else run_gam()
+  attr(fit_obj, "obl.corr") <- isTRUE(obl.corr)
+  return(fit_obj)
 }

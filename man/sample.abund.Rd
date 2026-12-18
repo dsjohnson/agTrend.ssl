@@ -11,32 +11,35 @@ sample.abund(
   size = 1000,
   add.site.data = NULL,
   keep.par = FALSE,
-  debug = FALSE
+  debug = FALSE,
+  ncores = 1L
 )
 }
 \arguments{
-\item{fit}{A fitted model object from a call to \code{\link{fit.gam}}.}
+\item{fit}{A fitted model object from a call to \code{\link[=fit.gam]{fit.gam()}}.}
 
-\item{data}{Data used for model fitting.}
+\item{data}{Data frame used for model fitting.}
 
-\item{yrs}{Years used for simulation. Defaults to a sequence of years from the
-first to the last. But this can be any subset of years in the survey window.}
+\item{yrs}{Years used for simulation. Defaults to the full sequence of years
+from \code{min(data$year)} to \code{max(data$year)}, or can be any subset of years.}
 
-\item{size}{The sample size of the random imputation draws. Defaults to 1,000.}
+\item{size}{Sample size of the random imputation draws. Defaults to \code{1000}.}
 
-\item{add.site.data}{An additional data set with a column lableled 'site' matching
-the sites used in the model fitting data that contain additional groupings of other
-site-level data.}
+\item{add.site.data}{Optional data frame with one row per \code{site} containing
+additional grouping or metadata columns. Site-constant covariates already in
+the model formula (e.g., \code{region}) are promoted automatically.}
 
-\item{keep.par}{Logical. Should the sample of parameters used be retained? It is not often needed
-for further analysis.}
+\item{keep.par}{Logical. Should the posterior draws of \code{mu}, \code{p}, and \code{phi}
+be retained in the output? Defaults to \code{FALSE}.}
 
-\item{debug}{Enter into the function for debugging.}
+\item{debug}{Logical. Enter \code{browser()} upon execution. Defaults to \code{FALSE}.}
+
+\item{ncores}{Integer number of cores passed to \code{\link[mvnfast:rmvn]{mvnfast::rmvn()}}. Defaults to \code{1L}.}
 }
 \description{
-Using a fitted GAM SSL model (see \code{\link{fit.gam}}) and the data used
-for fitting, missing survey counts are imputed for aggregated trend and abundance
-analysis.
+Using a fitted GAM SSL model (see \code{\link[=fit.gam]{fit.gam()}}) and the data used
+for fitting, missing survey counts are imputed from the approximate posterior
+predictive distribution for aggregated trend and abundance analysis.
 }
 \author{
 Devin S. Johnson

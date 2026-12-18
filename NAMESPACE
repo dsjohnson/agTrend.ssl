@@ -15,10 +15,17 @@ import(tidyr)
 importFrom(mgcv,rTweedie)
 importFrom(mvnfast,rmvn)
 importFrom(rlang,.data)
-importFrom(stats,coef)
-importFrom(stats,median)
-importFrom(stats,plogis)
-importFrom(stats,terms)
-importFrom(stats,vcov)
+importFrom(stats,
+  coef,
+  median,
+  plogis,
+  predict,
+  rgamma,
+  rpois,
+  sd,
+  setNames,
+  terms,
+  vcov
+)
 importFrom(stringi,stri_trans_general)
 importFrom(utils,globalVariables)

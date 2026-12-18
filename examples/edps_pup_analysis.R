@@ -20,7 +20,7 @@ fit <- fit.gam(data=edpspup, obl.corr=FALSE,
 ### Sample missing values using the fitted model
 set.seed(123) # setting seed to make sure draws are reproducible
 N <- sample.abund(fit, edpspup, yrs=1989:2019, size=5000, add.site.data=site.info)
-N.summ <- ag.summary(N, ci.prob=0.9)
+N.summ <- ag.summary(N, ci.prob=0.9, stat = "mean")
 
 ### Run the section below to plot all sites
 # for(i in 1:nrow(site.info)){
@@ -34,7 +34,7 @@ N.summ <- ag.summary(N, ci.prob=0.9)
 # }
 
 reg.N <- ag.abund(N, 'region')
-reg.summ <- ag.summary(reg.N)
+reg.summ <- ag.summary(reg.N, stat = "mean")
 reg.tr <- ag.trend(reg.N, timeframe=c(1989,2019), ci.prob=0.95)
 
 reg.tr$growth
